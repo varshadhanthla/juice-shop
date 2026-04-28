@@ -150,7 +150,9 @@ function setupApplication() {
     app.use(morgan('combined'));
     app.use(restful(sequelize, { endpoint: '/api' }));
     app.use(cookieParser('supersecret'));
-    app.use(session({secret: 'topsecret'}));
+    var sessionSecret = process.env.SESSION_SECRET;
+    if (!sessionSecret) { throw new Error('SESSION_SECRET environment variable is required'); }
+    app.use(session({secret: sessionSecret}));
     app.use(csrf());
     app.use('/ftp', serveIndex('public/ftp', {'icons': true}))
     app.use(function (req, res, next) {
